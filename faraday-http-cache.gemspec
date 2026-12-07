@@ -12,7 +12,6 @@ Gem::Specification.new do |gem|
   gem.homepage      = 'https://github.com/sourcelevel/faraday-http-cache'
 
   gem.files         = Dir['LICENSE', 'README.md', 'lib/**/*']
-  gem.test_files    = Dir['spec/**/*']
   gem.require_paths = ['lib']
   gem.executables   = []
 
