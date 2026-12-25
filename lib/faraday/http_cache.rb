@@ -198,6 +198,8 @@ module Faraday
 
       return fetch(env) if entry.nil? || !reusable?(entry)
 
+      entry.shared_cache = shared_cache?
+
       if entry.fresh? && !@request.no_cache?
         response = entry.to_response(env)
         trace :fresh
@@ -270,6 +272,8 @@ module Faraday
     #
     # Returns nothing.
     def store(response)
+      response.shared_cache = shared_cache?
+
       if storable?(response)
         trace :store
         @strategy.write(@request, response)
