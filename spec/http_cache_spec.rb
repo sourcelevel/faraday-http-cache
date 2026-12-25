@@ -149,6 +149,11 @@ describe Faraday::HttpCache do
       client.get('private')
     end
 
+    it 'uses the s-maxage directive instead of the max-age directive' do
+      client.get('short-max-age-long-s-maxage')
+      expect(client.get('short-max-age-long-s-maxage').body).to eq('1')
+    end
+
     describe 'responses to requests with an "Authorization" header' do
       def get_as(user, path = 'authenticated')
         client.get(path) { |request| request.headers['Authorization'] = "Bearer #{user}" }
@@ -203,6 +208,16 @@ describe Faraday::HttpCache do
     it 'logs that a private response is stored' do
       expect(logger).to receive(:debug) { |&block| expect(block.call).to eq('HTTP Cache: [GET /private] miss, store') }
       client.get('private')
+    end
+
+    it 'uses the max-age directive instead of the s-maxage directive' do
+      client.get('long-max-age-short-s-maxage')
+      expect(client.get('long-max-age-short-s-maxage').body).to eq('1')
+    end
+
+    it 'does not extend the freshness of a response with the s-maxage directive' do
+      client.get('short-max-age-long-s-maxage')
+      expect(client.get('short-max-age-long-s-maxage').body).to eq('2')
     end
 
     it 'caches responses to requests with an "Authorization" header' do

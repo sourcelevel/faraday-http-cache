@@ -29,6 +29,10 @@ module Faraday
       # Internal: Gets the 'ETag' header from the headers Hash.
       attr_reader :etag
 
+      # Internal: Sets whether the response is held by a shared cache, which is
+      # the default. A private cache ignores the 's-maxage' directive.
+      attr_writer :shared_cache
+
       # Internal: Initialize a new Response with the response payload from
       # a Faraday request.
       #
@@ -39,6 +43,7 @@ module Faraday
       def initialize(payload = {})
         @now = Time.now
         @payload = payload
+        @shared_cache = true
         wrap_headers!
         ensure_date_header!
 
@@ -139,14 +144,15 @@ module Faraday
 
       # Internal: Gets the response max age.
       # The max age is extracted from one of the following:
-      # * The shared max age directive from the 'Cache-Control' header;
+      # * The shared max age directive from the 'Cache-Control' header, unless
+      #   the response is held by a private cache (RFC 9111 section 4.2.1);
       # * The max age directive from the 'Cache-Control' header;
       # * The difference between the 'Expires' header and the response
       #   date.
       #
       # Returns the max age value in seconds or nil if all options above fails.
       def max_age
-        cache_control.shared_max_age ||
+        (cache_control.shared_max_age if @shared_cache) ||
           cache_control.max_age ||
           (expires && (expires - @now))
       end

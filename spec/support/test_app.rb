@@ -33,6 +33,14 @@ class TestApp < Sinatra::Base
     [200, { 'Cache-Control' => 'max-age=400', 'Content-Type' => 'image/png' }, data]
   end
 
+  get '/short-max-age-long-s-maxage' do
+    [200, { 'Cache-Control' => 'max-age=0, s-maxage=200' }, increment_counter]
+  end
+
+  get '/long-max-age-short-s-maxage' do
+    [200, { 'Cache-Control' => 'max-age=200, s-maxage=0' }, increment_counter]
+  end
+
   post '/post' do
     [200, { 'Cache-Control' => 'max-age=400' }, increment_counter]
   end
